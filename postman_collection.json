@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Order Splitter API",
+    "description": "Splits investment orders across model portfolios for robo-advisor integrations.\n\nAccepts a model portfolio with stock allocations and a total amount, then returns per-stock breakdowns including amounts, quantities, and execution dates.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Orders",
+      "description": "Order splitting and historic order retrieval",
+      "item": [
+        {
+          "name": "Create BUY Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BUY\",\n  \"totalAmount\": 100,\n  \"portfolio\": [\n    { \"symbol\": \"AAPL\", \"percentage\": 60 },\n    { \"symbol\": \"TSLA\", \"percentage\": 40 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Split a BUY order across a model portfolio using the default stock price ($100)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create BUY Order (Custom Prices)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BUY\",\n  \"totalAmount\": 1000,\n  \"portfolio\": [\n    { \"symbol\": \"AAPL\", \"percentage\": 50, \"price\": 175.25 },\n    { \"symbol\": \"GOOG\", \"percentage\": 30, \"price\": 140.50 },\n    { \"symbol\": \"MSFT\", \"percentage\": 20, \"price\": 420.00 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Split a BUY order with custom market price overrides per stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Create SELL Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SELL\",\n  \"totalAmount\": 500,\n  \"portfolio\": [\n    { \"symbol\": \"AAPL\", \"percentage\": 100 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Create a SELL order for a single stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Retrieve all historic orders."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders (Filter by BUY)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders?type=BUY",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "BUY",
+                  "description": "Filter by order type (BUY or SELL)"
+                }
+              ]
+            },
+            "description": "Retrieve historic orders filtered by BUY type."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders (Filter by SELL)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders?type=SELL",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "SELL",
+                  "description": "Filter by order type (BUY or SELL)"
+                }
+              ]
+            },
+            "description": "Retrieve historic orders filtered by SELL type."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Order UUID (copy from a Create Order response)"
+                }
+              ]
+            },
+            "description": "Retrieve a specific order by its UUID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "description": "Application health check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Returns the health status of the application including memory heap usage."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
